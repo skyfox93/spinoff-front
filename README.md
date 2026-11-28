@@ -3,7 +3,7 @@
   The Backend repository can be found here:
   https://github.com/skyfox93/spinoff
  ### Demos
-  Video Demo: https://www.youtube.com/watch?v=t1KYujIiABA&t=81s
+  Video Demo: [![vid](https://img.youtube.com/vi/hIiqRXeHEmw/0.jpg)](https://www.youtube.com/watch?v=hIiqRXeHEmw)
  ### Features
   + Post Photos  
   Photos you posted are visible to your friends only
