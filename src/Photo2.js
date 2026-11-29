@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { withRouter } from 'react-router-dom'
 import { Avatar, Box, Button, Card, CardActions, CardHeader, Link, Typography } from '@mui/material'
-import { AutoAwesome, BrokenImageOutlined } from '@mui/icons-material'
+import { BrokenImageOutlined, CallSplit } from '@mui/icons-material'
 
 const PhotoImage = ({ src, alt, featured }) => {
   const [failed, setFailed] = useState(false)
@@ -60,7 +60,7 @@ export const PhotoCard = (props) => {
         }
         subheader={isSpinoff && owner ? `Spinoff of @${owner.displayname}'s photo` : 'Original'}
         action={isSpinoff ? null : (
-          <Button variant='contained' size='small' startIcon={<AutoAwesome />} onClick={startSpinoff} sx={{ mt: 1, mr: 1 }}>
+          <Button variant='contained' size='small' startIcon={<CallSplit />} onClick={startSpinoff} sx={{ mt: 1, mr: 1 }}>
             Spin off
           </Button>
         )}
