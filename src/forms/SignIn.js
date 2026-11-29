@@ -8,8 +8,9 @@ import AuthLayout from './AuthLayout'
 class SignInForm extends React.Component {
   state = {
     user: {
-      username: 'Test User',
-      password: 'bla'
+      // Demo account from the backend seeds, so visitors can try the app without signing up.
+      username: 'gabby559',
+      password: 'password'
     },
     error: null,
     submitting: false,

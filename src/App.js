@@ -8,6 +8,7 @@ import Feed from './Feed'
 import PhotoViewer from './PhotoViewer'
 import Nav from './Nav'
 import ScrollToTop from './ScrollToTop'
+import BackendStatus from './BackendStatus'
 import Profile from './Profile'
 import adapter from './Adapter'
 import { Box } from '@mui/material'
@@ -131,6 +132,7 @@ class App extends Component {
 
 
   componentDidMount(){
+    adapter.wake()
     this.setState({token:sessionStorage.getItem('token')})
     this.setState({user: JSON.parse(sessionStorage.getItem('user'))})
 
@@ -147,6 +149,7 @@ class App extends Component {
         <Router>
           <>
           <ScrollToTop />
+          <BackendStatus />
           <Nav
           setViewingUser={this.setViewingUser}
           addPhoto={this.addPhoto}
