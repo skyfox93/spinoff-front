@@ -131,6 +131,7 @@ function Adapter(baseUrl){
 }
 
 //const baseUrl='https://spinoff-back.herokuapp.com/api/v1'
-const baseUrl='http://localhost:3000/api/v1'
+// Set REACT_APP_API_URL to point at a backend on another host or port.
+const baseUrl=process.env.REACT_APP_API_URL || 'http://localhost:3000/api/v1'
 
 export default Adapter(baseUrl)

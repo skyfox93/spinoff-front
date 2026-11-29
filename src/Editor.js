@@ -1,5 +1,5 @@
 import React, { Component } from 'react';
-import { Dimmer, Loader } from 'semantic-ui-react'
+import { Backdrop, CircularProgress, Container, Paper, Stack, Typography } from '@mui/material'
 import { ImageEditor } from 'react-image-mask-editor'
 
 class Editor extends Component {
@@ -16,19 +16,30 @@ class Editor extends Component {
     const image = existingImg && url ? baseUrl + url : undefined
 
     return (
-      <div id="container">
-        <Dimmer active={this.state.uploading}>
-          <Loader size='big'>Uploading</Loader>
-        </Dimmer>
-        <ImageEditor
-          image={image}
-          showDownloadButton={false}
-          onUpload={this.handleUpload}
-          uploadLabel='Post'
-          uploadType='image/jpeg'
-          uploadQuality={1.0}
-        />
-      </div>
+      <Container maxWidth='xl' sx={{ py: { xs: 3, sm: 5 } }}>
+        <Typography variant='h4' component='h1'>{existingImg ? 'Create a spinoff' : 'New post'}</Typography>
+        <Typography color='text.secondary' sx={{ mb: 3 }}>
+          {existingImg
+            ? 'Paint masks over the photo to blur, recolor or restyle it, then post your version.'
+            : 'Open a photo, make it yours, then post it to your feed.'}
+        </Typography>
+        <Paper variant='outlined' sx={{ p: { xs: 1, sm: 3 }, overflowX: 'auto', textAlign: 'center' }}>
+          <ImageEditor
+            image={image}
+            showDownloadButton={false}
+            onUpload={this.handleUpload}
+            uploadLabel='Post'
+            uploadType='image/jpeg'
+            uploadQuality={1.0}
+          />
+        </Paper>
+        <Backdrop open={this.state.uploading} sx={{ zIndex: (t) => t.zIndex.modal + 1, color: '#fff' }}>
+          <Stack alignItems='center' spacing={2}>
+            <CircularProgress color='inherit' />
+            <Typography>Posting…</Typography>
+          </Stack>
+        </Backdrop>
+      </Container>
     );
   }
 }
