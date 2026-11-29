@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { withRouter } from 'react-router-dom'
-import { Avatar, Box, Button, Card, CardActions, CardHeader, Chip, Link, Typography } from '@mui/material'
-import { AutoAwesome, BrokenImageOutlined, CallSplit } from '@mui/icons-material'
+import { Avatar, Box, Button, Card, CardActions, CardHeader, Link, Typography } from '@mui/material'
+import { AutoAwesome, BrokenImageOutlined } from '@mui/icons-material'
 
 const PhotoImage = ({ src, alt, featured }) => {
   const [failed, setFailed] = useState(false)
@@ -59,7 +59,11 @@ export const PhotoCard = (props) => {
           </Link>
         }
         subheader={isSpinoff && owner ? `Spinoff of @${owner.displayname}'s photo` : 'Original'}
-        action={isSpinoff ? <Chip size='small' icon={<CallSplit />} label='Spinoff' sx={{ mt: 1, mr: 1 }} /> : null}
+        action={isSpinoff ? null : (
+          <Button variant='contained' size='small' startIcon={<AutoAwesome />} onClick={startSpinoff} sx={{ mt: 1, mr: 1 }}>
+            Spin off
+          </Button>
+        )}
       />
       <Box
         onClick={() => viewPhoto(id, history)}
@@ -76,21 +80,14 @@ export const PhotoCard = (props) => {
       >
         <PhotoImage key={baseUrl + url} src={baseUrl + url} alt={`Photo by ${user.displayname}`} featured={featured} />
       </Box>
-      {showSpinoffLink || !isSpinoff ? (
-      <CardActions sx={{ px: 2, py: 1.5, justifyContent: 'space-between' }}>
-        {!showSpinoffLink ? <span /> : (
+      {showSpinoffLink ? (
+        <CardActions sx={{ px: 2, py: 1.5 }}>
           <Button size='small' color='inherit' onClick={() => viewPhoto(id, history)} sx={{ color: 'text.secondary' }}>
             {isSpinoff
               ? `View original${owner ? ` by @${owner.displayname}` : ''}`
               : `${spinoff_count || 0} spinoff${spinoff_count === 1 ? '' : 's'}`}
           </Button>
-        )}
-        {isSpinoff ? null : (
-          <Button variant='contained' size='small' startIcon={<AutoAwesome />} onClick={startSpinoff}>
-            Spin off
-          </Button>
-        )}
-      </CardActions>
+        </CardActions>
       ) : null}
     </Card>
   )
