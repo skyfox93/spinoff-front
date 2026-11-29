@@ -6,6 +6,7 @@ import {
 } from '@mui/material'
 import { Add, Home, Logout, Person, Settings } from '@mui/icons-material'
 import Friends from './Friends'
+import { avatarUrl } from './cloudinary'
 
 const Logo = () => (
   <Box
@@ -63,7 +64,7 @@ const Nav = (props) => {
             </Button>
             <IconButton onClick={(e) => setMenuAnchor(e.currentTarget)} aria-label='Account menu' sx={{ p: 0.5 }}>
               <Avatar
-                src={user.avatar && user.avatar.url ? baseUrl + user.avatar.url : undefined}
+                src={user.avatar && user.avatar.url ? avatarUrl(baseUrl + user.avatar.url, 36) : undefined}
                 alt={user.displayname}
                 sx={{ width: 36, height: 36 }}
               >

@@ -3,6 +3,7 @@ import { withRouter } from 'react-router-dom'
 import { Autocomplete, Avatar, Box, InputAdornment, TextField, Typography } from '@mui/material'
 import { Search } from '@mui/icons-material'
 import adapter from './Adapter'
+import { avatarUrl } from './cloudinary'
 
 class Friends extends React.Component {
   state = {
@@ -57,7 +58,7 @@ class Friends extends React.Component {
         renderOption={(props, option) => (
           <Box component='li' {...props} key={option.id} sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
             <Avatar
-              src={option.avatar && option.avatar.url ? baseUrl + option.avatar.url : undefined}
+              src={option.avatar && option.avatar.url ? avatarUrl(baseUrl + option.avatar.url, 28) : undefined}
               sx={{ width: 28, height: 28 }}
             >
               {option.displayname && option.displayname[0]}
