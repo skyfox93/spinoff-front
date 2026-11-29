@@ -16,14 +16,14 @@ class Editor extends Component {
     const image = existingImg && url ? baseUrl + url : undefined
 
     return (
-      <Container maxWidth='xl' sx={{ py: { xs: 3, sm: 5 } }}>
-        <Typography variant='h4' component='h1'>{existingImg ? 'Create a spinoff' : 'New post'}</Typography>
-        <Typography color='text.secondary' sx={{ mb: 3 }}>
+      <Container maxWidth='xl' sx={{ py: { xs: 2, sm: 5 }, px: { xs: 1, sm: 2, md: 3 } }}>
+        <Typography variant='h4' component='h1' sx={{ fontSize: { xs: 24, sm: 34 }, px: { xs: 1, sm: 0 } }}>{existingImg ? 'Create a spinoff' : 'New post'}</Typography>
+        <Typography color='text.secondary' sx={{ mb: { xs: 1.5, sm: 3 }, px: { xs: 1, sm: 0 }, fontSize: { xs: 14, sm: 16 } }}>
           {existingImg
             ? 'Paint masks over the photo to blur, recolor or restyle it, then post your version.'
             : 'Open a photo, make it yours, then post it to your feed.'}
         </Typography>
-        <Paper variant='outlined' sx={{ p: { xs: 1, sm: 3 }, overflowX: 'auto', textAlign: 'center' }}>
+        <Paper variant='outlined' sx={{ p: { xs: 1, sm: 3 }, textAlign: 'center' }}>
           <ImageEditor
             image={image}
             showDownloadButton={false}
