@@ -106,17 +106,16 @@ class App extends Component {
     this.setState({createNew:true})
   }
 
-  savePhoto=(data, removeListeners)=>{
+  savePhoto=(data)=>{
     const editing=this.getEditingPhoto()
     const photo_id= editing && (editing.photo_id || editing.id)
 
     const id=this.state.user.id
-    adapter.postPhoto(
+    return adapter.postPhoto(
       id,{
         photo:{file:data, user_id:id, like_count:0, photo_id: photo_id  }
       },this.state.token)
     .then((photo)=>{
-      removeListeners()
       this.setState({editingPhotoId:null,createNew:null})
     })
     .catch((error)=> alert('sorry,something went wrong'))
