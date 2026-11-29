@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { withRouter } from 'react-router-dom'
 import { Avatar, Box, Button, Card, CardActions, CardHeader, Link, Typography } from '@mui/material'
 import { BrokenImageOutlined, CallSplit } from '@mui/icons-material'
+import { avatarUrl, imageUrl } from './cloudinary'
 
 const PhotoImage = ({ src, alt, featured }) => {
   const [failed, setFailed] = useState(false)
@@ -43,13 +44,13 @@ export const PhotoCard = (props) => {
   }
   const isSpinoff = Boolean(photo_id)
   const showSpinoffLink = !hideOriginal && !(isSpinoff && showingOrig)
-  const avatarUrl = user.avatar && user.avatar.url ? `${baseUrl}${user.avatar.url}` : undefined
+  const userAvatar = user.avatar && user.avatar.url ? avatarUrl(`${baseUrl}${user.avatar.url}`, 40) : undefined
 
   return (
     <Card sx={{ width: '100%', overflow: 'hidden' }}>
       <CardHeader
         avatar={
-          <Avatar src={avatarUrl} alt={user.displayname} onClick={goToProfile} sx={{ cursor: 'pointer' }}>
+          <Avatar src={userAvatar} alt={user.displayname} onClick={goToProfile} sx={{ cursor: 'pointer' }}>
             {user.displayname && user.displayname[0]}
           </Avatar>
         }
@@ -78,7 +79,7 @@ export const PhotoCard = (props) => {
           minHeight: featured ? 240 : undefined,
         }}
       >
-        <PhotoImage key={baseUrl + url} src={baseUrl + url} alt={`Photo by ${user.displayname}`} featured={featured} />
+        <PhotoImage key={baseUrl + url} src={imageUrl(baseUrl + url, { width: featured ? 1600 : 1200 })} alt={`Photo by ${user.displayname}`} featured={featured} />
       </Box>
       {showSpinoffLink ? (
         <CardActions sx={{ px: 2, py: 1.5 }}>

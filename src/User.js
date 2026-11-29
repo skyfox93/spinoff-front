@@ -1,11 +1,12 @@
 import React from 'react'
 import { Avatar, Box, Typography } from '@mui/material'
+import { avatarUrl } from './cloudinary'
 
 // Profile header: large avatar, display name and photo count.
 const User = ({ user, baseUrl, photoCount }) => (
   <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, sm: 3 }, mb: 4 }}>
     <Avatar
-      src={user.avatar && user.avatar.url ? baseUrl + user.avatar.url : undefined}
+      src={user.avatar && user.avatar.url ? avatarUrl(baseUrl + user.avatar.url, 96) : undefined}
       alt={user.displayname}
       sx={{
         width: { xs: 72, sm: 96 }, height: { xs: 72, sm: 96 }, fontSize: 36,
