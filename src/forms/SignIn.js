@@ -1,97 +1,86 @@
 import React from 'react'
 import { withRouter } from 'react-router-dom'
+import { Alert, Button, Divider, InputAdornment, Stack, TextField } from '@mui/material'
+import { Lock, Person } from '@mui/icons-material'
 import adapter from '../Adapter.js'
-import {List, Button, Divider, Form, Grid, Segment, Message } from 'semantic-ui-react'
+import AuthLayout from './AuthLayout'
+
 class SignInForm extends React.Component {
   state = {
-    user:{username: 'Test User',
-    password: 'bla'
-  },
-  error: null,
+    user: {
+      // Demo account from the backend seeds, so visitors can try the app without signing up.
+      username: 'gabby559',
+      password: 'password'
+    },
+    error: null,
+    submitting: false,
   }
 
   handleChange = event => {
     this.setState({
-      user: {...this.state.user,[event.target.name]: event.target.value}
+      user: { ...this.state.user, [event.target.name]: event.target.value }
     })
   }
 
   handleLogin = event => {
     event.preventDefault()
-    // console.log(this.state)
-    let user=this.state.user
-    adapter.login({user}).then(resp =>{
+    let user = this.state.user
+    this.setState({ submitting: true, error: null })
+    adapter.login({ user }).then(resp => {
       resp.json().then(
         json => {
-          if(resp.ok){
+          this.setState({ submitting: false })
+          if (resp.ok) {
             this.props.updateCurrentUser(json)
-            //this.props.fetchMyStuff(json.id)
           }
-          else{
-            console.log(json)
-            if(json.message){
-              this.setState({error: json.message})}
-            else {this.setState({error: resp.statusText})}
+          else {
+            if (json.message) {
+              this.setState({ error: json.message })
+            }
+            else { this.setState({ error: resp.statusText }) }
           }
         }
       )
-    }
-  )
+    }).catch(() => this.setState({ submitting: false, error: "Couldn't reach the server. Try again in a moment." }))
   }
+
   // Redirect to Signup page
-  handleRedirect =() =>{
+  handleRedirect = () => {
     this.props.history.push('/signup')
   }
 
-
-
   render() {
     return (
-      <React.Fragment>
-        <div> <h1>Welcome to Spinoff! </h1>
-          <p> Here's How it works: </p>
-          <List>
-    <List.Item>You post photos</List.Item>
-    <List.Item>Your friends edit copies, called spinoffs</List.Item>
-    <List.Item>Those copies go on your profile</List.Item>
-    </List>
-          <Segment placeholder>
-
-            <Grid columns={2} relaxed='very' stackable>
-              <Grid.Column>
-              <Form onSubmit={this.handleLogin}>
-              { this.state.error ? <Message warn> {this.state.error} </Message> : null}
-
-                  <Form.Input icon='user' iconPosition='left' label='Username'
-                    type="text"
-                    name="username"
-                    placeholder="Username"
-                    onChange={this.handleChange}
-                    value={this.state.user.username}/>
-
-                  <Form.Input icon='lock' iconPosition='left' label='Password'  type="password"
-                    name="password"
-                    placeholder="Password"
-                    onChange={this.handleChange}
-                    value={this.state.user.password} />
-
-                  <Form.Button content='Login' primary  />
-                  </Form>
-              </Grid.Column>
-
-              <Grid.Column verticalAlign='middle'>
-                <Button content='Sign up' icon='signup' size='big' onClick={this.handleRedirect} />
-              </Grid.Column>
-            </Grid>
-
-            <Divider vertical>Or</Divider>
-          </Segment>
-          <img src='/example.png'/>
-        </div>
-      </React.Fragment>
+      <AuthLayout title='Sign in' subtitle='Good to see you again.'>
+        <Stack component='form' spacing={2.5} onSubmit={this.handleLogin}>
+          {this.state.error ? <Alert severity='error'>{this.state.error}</Alert> : null}
+          <TextField
+            label='Username'
+            name='username'
+            autoComplete='username'
+            onChange={this.handleChange}
+            value={this.state.user.username}
+            InputProps={{ startAdornment: <InputAdornment position='start'><Person fontSize='small' /></InputAdornment> }}
+          />
+          <TextField
+            label='Password'
+            type='password'
+            name='password'
+            autoComplete='current-password'
+            onChange={this.handleChange}
+            value={this.state.user.password}
+            InputProps={{ startAdornment: <InputAdornment position='start'><Lock fontSize='small' /></InputAdornment> }}
+          />
+          <Button type='submit' variant='contained' size='large' disabled={this.state.submitting}>
+            {this.state.submitting ? 'Signing in…' : 'Sign in'}
+          </Button>
+          <Divider>or</Divider>
+          <Button variant='outlined' size='large' onClick={this.handleRedirect}>
+            Create an account
+          </Button>
+        </Stack>
+      </AuthLayout>
     )
-
-
   }
 }
 

@@ -1,10 +1,5 @@
 import React, { Component } from 'react';
 import { BrowserRouter as Router, Route, Redirect } from 'react-router-dom'
-//import { Stage, Sprite, AppConsumer } from '@inlet/react-pixi'
-// import * as PIXI from 'pixi.js'
-// import { ConvolutionFilter } from '@pixi/filter-convolution';
-import logo from './logo.svg';
-import './App.css';
 import SignIn from'./forms/SignIn'
 import SignUp from'./forms/SignUp'
 import EditUser from'./forms/EditUser'
@@ -12,9 +7,11 @@ import Editor from './Editor'
 import Feed from './Feed'
 import PhotoViewer from './PhotoViewer'
 import Nav from './Nav'
+import ScrollToTop from './ScrollToTop'
+import BackendStatus from './BackendStatus'
 import Profile from './Profile'
 import adapter from './Adapter'
-import {Loader, Dimmer} from 'semantic-ui-react'
+import { Box } from '@mui/material'
 
 const baseUrl=''
 // no longer needed due to api update
@@ -43,7 +40,7 @@ class App extends Component {
   clearCurrentUser=()=> {
     this.setState({user:null})
       sessionStorage.removeItem('user')
-      sessionStorage.removeItem('user')
+      sessionStorage.removeItem('token')
     }
 
 // Functions for Main Viewer
@@ -106,17 +103,16 @@ class App extends Component {
     this.setState({createNew:true})
   }
 
-  savePhoto=(data, removeListeners)=>{
+  savePhoto=(data)=>{
     const editing=this.getEditingPhoto()
     const photo_id= editing && (editing.photo_id || editing.id)
 
     const id=this.state.user.id
-    adapter.postPhoto(
+    return adapter.postPhoto(
       id,{
         photo:{file:data, user_id:id, like_count:0, photo_id: photo_id  }
       },this.state.token)
     .then((photo)=>{
-      removeListeners()
       this.setState({editingPhotoId:null,createNew:null})
     })
     .catch((error)=> alert('sorry,something went wrong'))
@@ -136,6 +132,7 @@ class App extends Component {
 
 
   componentDidMount(){
+    adapter.wake()
     this.setState({token:sessionStorage.getItem('token')})
     this.setState({user: JSON.parse(sessionStorage.getItem('user'))})
 
@@ -148,11 +145,11 @@ class App extends Component {
     const editing=this.getEditingPhoto()
 
     return (
-      <div className="App">
-
-
+      <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
         <Router>
-          <div>
+          <>
+          <ScrollToTop />
+          <BackendStatus />
           <Nav
           setViewingUser={this.setViewingUser}
           addPhoto={this.addPhoto}
@@ -161,8 +158,6 @@ class App extends Component {
           baseUrl={baseUrl}
           signout={this.clearCurrentUser}
           />
-          <div style={{height:'50px'}}>
-            </div>
             <Route path="/signin"
               render={(props)=> this.state.user ?
                  <Redirect to='/'/>
@@ -177,9 +172,8 @@ class App extends Component {
                 this.state.user ?
                   (!editing && !this.state.createNew) ?
                   <>
-
-                    <Loader  active={this.state.loading}size='big'>Loading Feed</Loader>
                     <Feed
+                      loading={this.state.loading}
                       setViewingUser={this.setViewingUser}
                       photos={this.state.photos}
                       baseUrl={baseUrl}
@@ -234,6 +228,7 @@ class App extends Component {
             />
 
             <Route
+              exact
               path={'/profile'}
               render= {props=>
                 (this.state.user) ?
@@ -274,14 +269,12 @@ class App extends Component {
               path={'/edit_user'}
               render= {props=>
                 (this.state.user) ?
-                     <EditUser updateCurrentUser={this.updateCurrentUser} user={this.state.user} token={this.token}/>
+                     <EditUser updateCurrentUser={this.updateCurrentUser} user={this.state.user} token={this.state.token}/>
                   : null }
               />
-          </div>
-
-
+          </>
         </Router>
-      </div>
+      </Box>
 
     );
   }

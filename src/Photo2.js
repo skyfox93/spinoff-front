@@ -1,60 +1,99 @@
-import React from 'react'
-import Comment from './Comments'
-import { Button, Card } from 'semantic-ui-react'
+import React, { useState } from 'react'
 import { withRouter } from 'react-router-dom'
+import { Avatar, Box, Button, Card, CardActions, CardHeader, Chip, Link, Typography } from '@mui/material'
+import { AutoAwesome, BrokenImageOutlined, CallSplit } from '@mui/icons-material'
 
-
-const User = ({user, avatarUrl, history, setViewing}) => (
-  <div style={{display:"flex", alignItems: 'center', justifyContent: "center"}}>
-    <a onClick={()=>{
-        setViewing(user)
-        history.push(`./profile`)
-      }}>
-        @{user.displayname}
-    </a>
-    {avatarUrl && <img 
-        style={{margin: '0.25em'}}
-        alt={user.displayname}
-        src={avatarUrl}
-        className='user-avatar'
-      />
-    }
-   
-</div>
-)
-class Photo extends React.Component{
-
-render(){
-  return <Card raised className='card' key={this.props.id} style={{width: '500px', margin: '20px, auto', display: 'inline-block',backgroundColor:'white'}}>
-          <div style={{width:'100%', backgroundColor:'rgb(75,75,75)', height:'100%'}} >
-          <Card.Content style={{width:'500px', height:'400px',backgroundImage:`url(${this.props.baseUrl+this.props.url})`,backgroundSize:'contain', backgroundPosition: 'center', backgroundRepeat: 'no-repeat'}}>
-          </Card.Content>
-          </div>
-            <Card.Content  className='photo-UI'>
-                <User 
-                  user={this.props.user}
-                  avatarUrl={this.props.user.avatar.url && `${this.props.baseUrl}${this.props.user.avatar.url}`}
-                  history={this.props.history}
-                  setViewing={this.props.setViewingUser}
-                />
-                <div>
-                  {this.props.hideOriginal?
-                    null :
-                    <a onClick={()=>{this.props.viewPhoto(this.props.id,this.props.history)}}>
-                      {this.props.photo_id ? `View Original (@${this.props.owner.displayname})` : `${this.props.spinoff_count} spinoffs`}
-                    </a>
-                  }
-                  {this.props.photo_id ?
-                  null : <Button
-                          style ={{margin: '0.5em'}}
-                          onClick={()=>{this.props.editPhoto(this.props.id);this.props.history.push('/spinoff')}}
-                        >
-                          Spinoff 
-                        </Button>}
-                </div>
-            </Card.Content>
-          </Card>
+const PhotoImage = ({ src, alt, featured }) => {
+  const [failed, setFailed] = useState(false)
+  if (failed) {
+    return (
+      <Box sx={{ color: 'rgba(255,255,255,0.5)', textAlign: 'center', py: 6 }}>
+        <BrokenImageOutlined sx={{ fontSize: 40 }} />
+        <Typography variant='body2'>Image unavailable</Typography>
+      </Box>
+    )
   }
-
+  return (
+    <Box
+      component='img'
+      src={src}
+      alt={alt}
+      loading='lazy'
+      onError={() => setFailed(true)}
+      sx={{ display: 'block', maxWidth: '100%', maxHeight: featured ? '70vh' : '100%', objectFit: 'contain' }}
+    />
+  )
 }
-export default withRouter(Photo)
+
+// A single post: author header, the photo, and spinoff actions.
+// `featured` renders the larger version used at the top of the photo viewer.
+export const PhotoCard = (props) => {
+  const {
+    id, user, owner, url, baseUrl, photo_id, spinoff_count, hideOriginal, showingOrig,
+    featured, history, editPhoto, viewPhoto, setViewingUser,
+  } = props
+
+  const goToProfile = () => {
+    setViewingUser(user)
+    history.push('/profile')
+  }
+  const startSpinoff = () => {
+    editPhoto(id)
+    history.push('/spinoff')
+  }
+  const isSpinoff = Boolean(photo_id)
+  const showSpinoffLink = !hideOriginal && !(isSpinoff && showingOrig)
+  const avatarUrl = user.avatar && user.avatar.url ? `${baseUrl}${user.avatar.url}` : undefined
+
+  return (
+    <Card sx={{ width: '100%', overflow: 'hidden' }}>
+      <CardHeader
+        avatar={
+          <Avatar src={avatarUrl} alt={user.displayname} onClick={goToProfile} sx={{ cursor: 'pointer' }}>
+            {user.displayname && user.displayname[0]}
+          </Avatar>
+        }
+        title={
+          <Link component='button' onClick={goToProfile} color='text.primary' sx={{ fontWeight: 600, fontSize: 15 }}>
+            {user.displayname}
+          </Link>
+        }
+        subheader={isSpinoff && owner ? `Spinoff of @${owner.displayname}'s photo` : 'Original'}
+        action={isSpinoff ? <Chip size='small' icon={<CallSplit />} label='Spinoff' sx={{ mt: 1, mr: 1 }} /> : null}
+      />
+      <Box
+        onClick={() => viewPhoto(id, history)}
+        sx={{
+          bgcolor: '#0f0f14',
+          cursor: 'pointer',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          aspectRatio: featured ? 'auto' : '4 / 3',
+          maxHeight: featured ? '70vh' : undefined,
+          minHeight: featured ? 240 : undefined,
+        }}
+      >
+        <PhotoImage key={baseUrl + url} src={baseUrl + url} alt={`Photo by ${user.displayname}`} featured={featured} />
+      </Box>
+      {showSpinoffLink || !isSpinoff ? (
+      <CardActions sx={{ px: 2, py: 1.5, justifyContent: 'space-between' }}>
+        {!showSpinoffLink ? <span /> : (
+          <Button size='small' color='inherit' onClick={() => viewPhoto(id, history)} sx={{ color: 'text.secondary' }}>
+            {isSpinoff
+              ? `View original${owner ? ` by @${owner.displayname}` : ''}`
+              : `${spinoff_count || 0} spinoff${spinoff_count === 1 ? '' : 's'}`}
+          </Button>
+        )}
+        {isSpinoff ? null : (
+          <Button variant='contained' size='small' startIcon={<AutoAwesome />} onClick={startSpinoff}>
+            Spin off
+          </Button>
+        )}
+      </CardActions>
+      ) : null}
+    </Card>
+  )
+}
+
+export default withRouter(PhotoCard)

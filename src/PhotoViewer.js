@@ -1,59 +1,71 @@
 import React from 'react'
+import { withRouter } from 'react-router-dom'
+import { Box, Button, Container, Stack, Typography } from '@mui/material'
+import { ArrowBack } from '@mui/icons-material'
 import Photo from './Photo'
 import PhotosContainer from './PhotosContainer'
 import User from './User'
-import { withRouter } from 'react-router-dom'
-const PhotoViewer= (props)=>{
-  const path= 'http://localhost:3001/profile/photo'
-  console.log(window.location.href)
+
+const PhotoViewer = (props) => {
+  const { profileView, location, history } = props
+  const fromProfile = location.pathname === '/profile/photo'
+
   return (
-    <div style={{width:'100%',height:'100%',left:'0px', top:'50px', display: 'inline-block',position:'fixed', zIndex:2 }}>
-      <div style={{height:'100%',width:'100%', display: 'inline-block' }}>
-        <div style={{padding:'20px',backgroundColor:'white'}}>
-      {window.location.href===path ? <button onClick={()=> props.history.push('/profile')}> Back to Profile </button> : null}
-          {props.profileView ?
-          <span>
-            Photos by
-            <User user={props.viewingUser}  baseUrl={props.baseUrl}/>
-          </span>
-          : null
-        }
-        </div>
+    <Container maxWidth={profileView ? 'lg' : 'md'} sx={{ py: { xs: 3, sm: 5 } }}>
+      {fromProfile || !profileView ? (
+        <Button
+          startIcon={<ArrowBack />}
+          color='inherit'
+          sx={{ mb: 2, color: 'text.secondary' }}
+          onClick={() => (fromProfile ? history.push('/profile') : history.goBack())}
+        >
+          {fromProfile ? 'Back to profile' : 'Back'}
+        </Button>
+      ) : null}
 
-        <div style={{height:'calc(100% - 120px)',overflow: 'scroll',backgroundColor:'white'}}>
-          <div>
-
-           {props.profileView? null
-              :<Photo
-                owner={props.selected.owner}
-                id={props.selected.id}
-                url={props.selected.file.url}
-                comments={props.selected.comments}
-                baseUrl={props.baseUrl}
-                user={props.selected.user}
-                numSpinoffs={props.selected.spinoff_count}
-                canSpinOff={'yes'}
-                spinOffPhoto={props.spinoffPhoto}
-                viewPhoto={props.viewPhoto}
-                editPhoto={props.editPhoto}
-                showingOrig={props.showingOrig}
-                setViewingUser={props.setViewingUser}
-              />}
-          </div>
-          <PhotosContainer
-          photos={props.photos}
-          baseUrl={props.baseUrl}
-          hideOriginal = {true}
-          spinOffPhoto={props.spinoffPhoto}
-          viewPhoto={props.viewPhoto}
-          editPhoto={props.editPhoto}
-          showingOrig={props.showingOrig}
-          setViewingUser={props.setViewingUser}
-
+      {profileView ? (
+        <User user={props.viewingUser} baseUrl={props.baseUrl} photoCount={props.photos.length} />
+      ) : (
+        <Box sx={{ mb: 5 }}>
+          <Photo
+            owner={props.selected.owner}
+            id={props.selected.id}
+            url={props.selected.file.url}
+            comments={props.selected.comments}
+            baseUrl={props.baseUrl}
+            user={props.selected.user}
+            numSpinoffs={props.selected.spinoff_count}
+            viewPhoto={props.viewPhoto}
+            editPhoto={props.editPhoto}
+            showingOrig={props.showingOrig}
+            setViewingUser={props.setViewingUser}
           />
-      </div>
-    </div>
-  </div>
+        </Box>
+      )}
+
+      {profileView ? null : (
+        <Stack direction='row' alignItems='baseline' spacing={1} sx={{ mb: 2 }}>
+          <Typography variant='h5' component='h2'>Spinoffs</Typography>
+          <Typography color='text.secondary'>{props.photos.length}</Typography>
+        </Stack>
+      )}
+
+      <PhotosContainer
+        photos={props.photos}
+        baseUrl={props.baseUrl}
+        hideOriginal={!profileView}
+        viewPhoto={props.viewPhoto}
+        editPhoto={props.editPhoto}
+        showingOrig={props.showingOrig}
+        setViewingUser={props.setViewingUser}
+        columns={profileView ? 3 : 2}
+        loaded
+        emptyTitle={profileView ? 'No photos yet' : 'No spinoffs yet'}
+        emptyText={profileView
+          ? "When this user posts or gets spun off, it'll show up here."
+          : 'Be the first — hit "Spin off" above to make your own version.'}
+      />
+    </Container>
   )
 }
 export default withRouter(PhotoViewer)

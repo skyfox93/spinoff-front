@@ -1,7 +1,8 @@
+import { apiFetch, wakeBackend } from './apiStatus'
 
 function Adapter(baseUrl){
    function signup (user){
-     return fetch(baseUrl+ '/users', {
+     return apiFetch(baseUrl+ '/users', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -12,22 +13,24 @@ function Adapter(baseUrl){
   }
 
   function getPhotos(){
-    return fetch(`${baseUrl}/photos`)
+    return apiFetch(`${baseUrl}/photos`)
     .then(resp=> resp.ok ? resp.json(): Promise.reject(resp.json()))
   }
 
   function login(user){
-    return fetch(baseUrl+'/login', {
+    return apiFetch(baseUrl+'/login', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accepts: 'application/json',
       },
-      body: JSON.stringify(user)
+      body: JSON.stringify(user),
+      // Logging in twice is harmless, so retry it while the backend wakes up.
+      retryNetworkErrors: true,
     })
   }
   function patchUser(user,userId,token){
-    return fetch(baseUrl+`/users/${userId}`, {
+    return apiFetch(baseUrl+`/users/${userId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -38,14 +41,14 @@ function Adapter(baseUrl){
     })
   }
   function getFeed(userId,token){
-    return fetch(`${baseUrl}/users/${userId}/feed`,{
+    return apiFetch(`${baseUrl}/users/${userId}/feed`,{
       headers: {'Authorization' : token}
     })
     .then(resp=> resp.ok ? resp.json(): Promise.reject(resp.json()))
   }
 
   function postPhoto(userId,data,token){
-    return fetch(`${baseUrl}/users/${userId}/photos`, {
+    return apiFetch(`${baseUrl}/users/${userId}/photos`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -59,14 +62,14 @@ function Adapter(baseUrl){
 
   }
   function search (userId,query,token){
-  return fetch(`${baseUrl}/search?id=${userId}&name=${query}`,{
+  return apiFetch(`${baseUrl}/search?id=${userId}&name=${query}`,{
     headers: {'Authorization' : token}
 })
   .then(resp=>resp.json())
   }
 
   function requestFollow (followerId,followeeId,token){
-      return fetch(`${baseUrl}/friendships`,
+      return apiFetch(`${baseUrl}/friendships`,
       {
         method: "POST",
         headers: {
@@ -81,7 +84,7 @@ function Adapter(baseUrl){
   }
 
   function acceptFollow (userId,followerId,token){
-      return fetch(`${baseUrl}/users/${userId}/accept`,
+      return apiFetch(`${baseUrl}/users/${userId}/accept`,
       {
         method: "PATCH",
         headers: {
@@ -98,14 +101,14 @@ function Adapter(baseUrl){
   }
 
   function getRequests(userId,token){
-    return fetch(`${baseUrl}/users/${userId}/requests`,{
+    return apiFetch(`${baseUrl}/users/${userId}/requests`,{
       headers: {'Authorization' : token}
   })
     .then(resp=> resp.json())
   }
 
   function getProfile(userId,token){
-    return fetch(`${baseUrl}/users/${userId}/profile_photos`,{
+    return apiFetch(`${baseUrl}/users/${userId}/profile_photos`,{
       headers: {'Authorization' : token}
   }
     )
@@ -125,12 +128,14 @@ function Adapter(baseUrl){
    login: login,
    signup: signup,
    patchUser: patchUser,
-   getPhotos: getPhotos
+   getPhotos: getPhotos,
+   wake: () => wakeBackend(baseUrl)
  }
 
 }
 
 //const baseUrl='https://spinoff-back.herokuapp.com/api/v1'
-const baseUrl='http://localhost:3000/api/v1'
+// Set REACT_APP_API_URL to point at a backend on another host or port.
+const baseUrl=process.env.REACT_APP_API_URL || 'http://localhost:3000/api/v1'
 
 export default Adapter(baseUrl)
