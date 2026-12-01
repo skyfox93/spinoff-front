@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { Box, Paper, Typography } from '@mui/material'
 import { PhotoLibraryOutlined } from '@mui/icons-material'
 import FeedPhoto from './Photo2.js'
@@ -11,8 +11,40 @@ export const EmptyState = ({ title, children }) => (
   </Paper>
 )
 
+// Renders cards in batches, only while the end of the list is within two
+// window heights of the top of the viewport, so photos far below the fold
+// aren't requested until the user scrolls toward them.
+const useVisibleCount = (total, batch) => {
+  const [count, setCount] = useState(batch)
+  const sentinelRef = useRef(null)
+
+  const fillWindow = useCallback(() => {
+    const el = sentinelRef.current
+    if (!el) return
+    if (el.getBoundingClientRect().top < 2 * window.innerHeight) {
+      setCount((c) => (c < total ? c + batch : c))
+    }
+  }, [total, batch])
+
+  // After each batch renders, keep adding until the 2x-window area is filled.
+  useEffect(fillWindow, [count, fillWindow])
+
+  useEffect(() => {
+    window.addEventListener('scroll', fillWindow, { passive: true })
+    window.addEventListener('resize', fillWindow)
+    return () => {
+      window.removeEventListener('scroll', fillWindow)
+      window.removeEventListener('resize', fillWindow)
+    }
+  }, [fillWindow])
+
+  return [Math.min(count, total), sentinelRef]
+}
+
 // `columns` lays the cards out in a responsive grid; the feed uses a single column.
 const PhotosContainer = (props) => {
+  // Grid batches of 6 fill whole rows at 2 or 3 columns.
+  const [visibleCount, sentinelRef] = useVisibleCount(props.photos.length, props.columns ? 6 : 2)
   if (props.photos.length < 1) {
     if (!props.loaded) return null
     return (
@@ -22,6 +54,7 @@ const PhotosContainer = (props) => {
     )
   }
   return (
+    <>
     <Box
       sx={{
         display: 'grid',
@@ -31,7 +64,7 @@ const PhotosContainer = (props) => {
           : '1fr',
       }}
     >
-      {props.photos.map((photo) =>
+      {props.photos.slice(0, visibleCount).map((photo) =>
         <FeedPhoto
           key={photo.id}
           id={photo.id}
@@ -50,6 +83,8 @@ const PhotosContainer = (props) => {
         />
       )}
     </Box>
+    {visibleCount < props.photos.length ? <Box ref={sentinelRef} aria-hidden sx={{ height: 1 }} /> : null}
+    </>
   )
 }
 export default PhotosContainer
