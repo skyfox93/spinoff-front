@@ -12,9 +12,24 @@ function Adapter(baseUrl){
     })
   }
 
-  function getPhotos(){
-    return apiFetch(`${baseUrl}/photos`)
-    .then(resp=> resp.ok ? resp.json(): Promise.reject(resp.json()))
+  // Paginated endpoints answer { photos, next_cursor, ...extra }. Pass the
+  // previous page's next_cursor to get the following page (null for the first).
+  const cursorQuery = (cursor) => (cursor ? `?cursor=${encodeURIComponent(cursor)}` : '')
+  const getJson = (url, options) =>
+    apiFetch(url, options).then(resp =>
+      resp.ok ? resp.json() : Promise.reject(new Error(`Request failed (${resp.status})`)))
+  const toPage = ({ photos, next_cursor, ...extra }) => ({ ...extra, items: photos, nextCursor: next_cursor })
+
+  function getPhotos(cursor){
+    return getJson(`${baseUrl}/photos${cursorQuery(cursor)}`).then(toPage)
+  }
+
+  function getPhoto(photoId){
+    return getJson(`${baseUrl}/photos/${photoId}`)
+  }
+
+  function getSpinoffs(photoId, cursor){
+    return getJson(`${baseUrl}/photos/${photoId}/spinoffs${cursorQuery(cursor)}`).then(toPage)
   }
 
   function login(user){
@@ -107,12 +122,9 @@ function Adapter(baseUrl){
     .then(resp=> resp.json())
   }
 
-  function getProfile(userId,token){
-    return apiFetch(`${baseUrl}/users/${userId}/profile_photos`,{
-      headers: {'Authorization' : token}
-  }
-    )
-    .then(resp=> resp.json())
+  // First page also carries { user, photo_count }.
+  function getProfile(userId, cursor){
+    return getJson(`${baseUrl}/users/${userId}/profile_photos${cursorQuery(cursor)}`).then(toPage)
   }
 
 
@@ -129,6 +141,8 @@ function Adapter(baseUrl){
    signup: signup,
    patchUser: patchUser,
    getPhotos: getPhotos,
+   getPhoto: getPhoto,
+   getSpinoffs: getSpinoffs,
    wake: () => wakeBackend(baseUrl)
  }
 

@@ -5,7 +5,7 @@ import SignUp from'./forms/SignUp'
 import EditUser from'./forms/EditUser'
 import Editor from './Editor'
 import Feed from './Feed'
-import PhotoViewer from './PhotoViewer'
+import PhotoPage from './PhotoPage'
 import Nav from './Nav'
 import ScrollToTop from './ScrollToTop'
 import BackendStatus from './BackendStatus'
@@ -19,13 +19,13 @@ class App extends Component {
 
   state={
     currentUser:null,
-    photos:[],
-    loading: true,
     viewingUser:null,
-    // Photo viewing && editing
-    selectedPhotoId: null,
-    editingPhotoId: null,
-    sProfilePhotoId: null,
+    // Photo viewing && editing. A selection is { id, photo }: the id of the
+    // original to show, and the clicked photo if it is that original (shown
+    // while the page fetches a fresh copy).
+    selectedPhoto: null,
+    sProfilePhoto: null,
+    editingPhoto: null,
     createNew: false,
 
   }
@@ -44,67 +44,36 @@ class App extends Component {
     }
 
 // Functions for Main Viewer
-  viewPhoto=(photo_id,history)=>{
-    this.setState({selectedPhotoId:photo_id});
+  // Viewing a spinoff opens the page for its original.
+  selectionFor=(photo)=>({
+    id: photo.photo_id || photo.id,
+    photo: photo.photo_id ? null : photo,
+  })
+
+  viewPhoto=(photo,history)=>{
+    this.setState({selectedPhoto:this.selectionFor(photo)});
     history.push('/photo')
   }
-
 
   setViewingUser=(user)=>{
     this.setState({viewingUser:user})
   }
-  editPhoto=(photo_id)=>{
-    this.setState({editingPhotoId:photo_id})
+  editPhoto=(photo)=>{
+    this.setState({editingPhoto:photo})
   }
   // Functions for ProfileViewer
 
-  viewProfilePhoto=(photo_id,history)=>{
-    this.setState({sProfilePhotoId:photo_id})
+  viewProfilePhoto=(photo,history)=>{
+    this.setState({sProfilePhoto:this.selectionFor(photo)})
     history.push('/profile/photo')
   }
-
-  deSelectProfilePhoto= (photo_id) => {
-    this.setState({ sProfilePhotoId:null })
-  }
-
-  getSpinoffs=() => {
-    let selected=this.getSelectedPhoto(this.state.selectedPhotoId)
-    let id=selected.id
-    return this.state.photos.filter(photo=> photo.photo_id === id)
-  }
-
-  getPSpinoffs=()=>{
-    let selected=this.getSelectedPhoto(this.state.sProfilePhotoId)
-    let id=selected.id
-    return this.state.photos.filter(photo=> photo.photo_id === id)
-  }
-
-  getSelectedPhoto=(id)=>{
-    // find the selected photo, if its not the original, look for the original one.
-    // if you can't find the original, select the spinoff
-   let selPhoto= this.state.photos.find(photo=> photo.id===id)
-   let original=(selPhoto && selPhoto.photo_id) ?
-     this.state.photos.find(photo=> photo.id===selPhoto.photo_id)
-     : selPhoto
-  return  original
-}
-
-
-
-  getEditingPhoto=()=>{
-    if(!this.state.editingPhotoId){ return}
-    return this.state.photos.find((photo)=>
-      photo.id===this.state.editingPhotoId
-    )
-  }
-
 
   addPhoto=()=>{
     this.setState({createNew:true})
   }
 
   savePhoto=(data)=>{
-    const editing=this.getEditingPhoto()
+    const editing=this.state.editingPhoto
     const photo_id= editing && (editing.photo_id || editing.id)
 
     const id=this.state.user.id
@@ -113,22 +82,10 @@ class App extends Component {
         photo:{file:data, user_id:id, like_count:0, photo_id: photo_id  }
       },this.state.token)
     .then((photo)=>{
-      this.setState({editingPhotoId:null,createNew:null})
+      this.setState({editingPhoto:null,createNew:null})
     })
     .catch((error)=> alert('sorry,something went wrong'))
   }
-
-
-  fetchFeed= ()=>{
-    this.setState({loading:true})
-     adapter.getPhotos()
-    .then(
-      photos => this.setState({photos, loading:false, feedLoaded:true})
-    )
-  }
-  profilePhotos=()=> {
-    return this.state.photos.filter(photo => (photo.user.id=== this.state.viewingUser.id||photo.owner.id=== this.state.viewingUser.id))
-    }
 
 
   componentDidMount(){
@@ -140,9 +97,9 @@ class App extends Component {
 
 
   render() {
-    const selected=this.getSelectedPhoto(this.state.selectedPhotoId)
-    const profileSelected=this.getSelectedPhoto(this.state.sProfilePhotoId)
-    const editing=this.getEditingPhoto()
+    const selected=this.state.selectedPhoto
+    const profileSelected=this.state.sProfilePhoto
+    const editing=this.state.editingPhoto
 
     return (
       <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -173,16 +130,10 @@ class App extends Component {
                   (!editing && !this.state.createNew) ?
                   <>
                     <Feed
-                      loading={this.state.loading}
                       setViewingUser={this.setViewingUser}
-                      photos={this.state.photos}
                       baseUrl={baseUrl}
                       editPhoto={this.editPhoto}
                       viewPhoto={this.viewPhoto}
-                      canSpinOff={true}
-                      showInfo={true}
-                      fetchFeed={this.fetchFeed}
-                      loaded={this.state.feedLoaded}
                     />
                     </>
                 : null
@@ -194,10 +145,11 @@ class App extends Component {
               render= {props=>
                 (this.state.user) ?
                   (selected ?
-                    <PhotoViewer
+                    <PhotoPage
+                      key={selected.id}
+                      photoId={selected.id}
+                      initialPhoto={selected.photo}
                       setViewingUser={this.setViewingUser}
-                      selected={selected}
-                      photos={this.getSpinoffs()}
                       baseUrl={baseUrl}
                       viewPhoto={this.viewPhoto}
                       editPhoto={this.editPhoto}
@@ -234,9 +186,9 @@ class App extends Component {
                 (this.state.user) ?
                   (this.state.viewingUser  ?
                     <Profile
+                    key={this.state.viewingUser.id}
                     setViewingUser={this.setViewingUser}
                     viewingUser={this.state.viewingUser}
-                    photos={this.profilePhotos()}
                     baseUrl={baseUrl}
                     viewPhoto={this.viewProfilePhoto}
                     editPhoto={this.editPhoto}
@@ -252,10 +204,11 @@ class App extends Component {
               render= {props=>
                 (this.state.user) ?
                   (profileSelected ?
-                    <PhotoViewer
+                    <PhotoPage
+                      key={profileSelected.id}
+                      photoId={profileSelected.id}
+                      initialPhoto={profileSelected.photo}
                       setViewingUser={this.setViewingUser}
-                      selected={profileSelected}
-                      photos={this.getPSpinoffs()}
                       baseUrl={baseUrl}
                       viewPhoto={this.viewProfilePhoto}
                       editPhoto={this.editPhoto}

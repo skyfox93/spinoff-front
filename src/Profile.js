@@ -1,24 +1,25 @@
 import React from 'react'
 import PhotoViewer from './PhotoViewer'
-class Profile extends React.Component {
+import adapter from './Adapter'
+import usePaginated, { pageProps } from './usePaginated'
 
-  componentDidMount(){
-  }
+// A user's posts plus spinoffs of their originals, fetched page by page.
+const Profile = (props) => {
+  const userId = props.viewingUser.id
+  const page = usePaginated((cursor) => adapter.getProfile(userId, cursor), userId)
 
-  render(){
-    return <PhotoViewer
-    profileView={true}
-    setViewingUser={this.props.setViewingUser}
-    viewingUser={this.props.viewingUser}
-    photos={this.props.photos}
-    baseUrl={this.props.baseUrl}
-    spinOffPhoto={this.spinoffPhoto}
-    viewPhoto={this.props.viewPhoto}
-    editPhoto={this.props.editPhoto}
-    showingOrig={false}
-    deSelect={this.props.deSelect}
+  return (
+    <PhotoViewer
+      {...pageProps(page)}
+      profileView={true}
+      photoCount={page.meta.photo_count}
+      setViewingUser={props.setViewingUser}
+      viewingUser={props.viewingUser}
+      baseUrl={props.baseUrl}
+      viewPhoto={props.viewPhoto}
+      editPhoto={props.editPhoto}
+      showingOrig={false}
     />
-
-  }
+  )
 }
 export default Profile

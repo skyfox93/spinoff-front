@@ -28,9 +28,10 @@ const PhotoImage = ({ src, alt, featured }) => {
 
 // A single post: author header, the photo, and spinoff actions.
 // `featured` renders the larger version used at the top of the photo viewer.
+// `photo` is the API record; viewPhoto/editPhoto are called with it.
 export const PhotoCard = (props) => {
   const {
-    id, user, owner, url, baseUrl, photo_id, spinoff_count, hideOriginal, showingOrig,
+    photo, user, owner, url, baseUrl, photo_id, spinoff_count, hideOriginal, showingOrig,
     featured, history, editPhoto, viewPhoto, setViewingUser,
   } = props
 
@@ -39,7 +40,7 @@ export const PhotoCard = (props) => {
     history.push('/profile')
   }
   const startSpinoff = () => {
-    editPhoto(id)
+    editPhoto(photo)
     history.push('/spinoff')
   }
   const isSpinoff = Boolean(photo_id)
@@ -67,7 +68,7 @@ export const PhotoCard = (props) => {
         )}
       />
       <Box
-        onClick={() => viewPhoto(id, history)}
+        onClick={() => viewPhoto(photo, history)}
         sx={{
           bgcolor: '#0f0f14',
           cursor: 'pointer',
@@ -83,7 +84,7 @@ export const PhotoCard = (props) => {
       </Box>
       {showSpinoffLink ? (
         <CardActions sx={{ px: 2, py: 1.5 }}>
-          <Button size='small' color='inherit' onClick={() => viewPhoto(id, history)} sx={{ color: 'text.secondary' }}>
+          <Button size='small' color='inherit' onClick={() => viewPhoto(photo, history)} sx={{ color: 'text.secondary' }}>
             {isSpinoff
               ? `View original${owner ? ` by @${owner.displayname}` : ''}`
               : `${spinoff_count || 0} spinoff${spinoff_count === 1 ? '' : 's'}`}

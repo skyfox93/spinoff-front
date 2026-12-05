@@ -24,10 +24,11 @@ const PhotoViewer = (props) => {
       ) : null}
 
       {profileView ? (
-        <User user={props.viewingUser} baseUrl={props.baseUrl} photoCount={props.photos.length} />
+        <User user={props.viewingUser} baseUrl={props.baseUrl} photoCount={props.photoCount} />
       ) : (
         <Box sx={{ mb: 5 }}>
           <Photo
+            photo={props.selected}
             owner={props.selected.owner}
             id={props.selected.id}
             url={props.selected.file.url}
@@ -46,12 +47,17 @@ const PhotoViewer = (props) => {
       {profileView ? null : (
         <Stack direction='row' alignItems='baseline' spacing={1} sx={{ mb: 2 }}>
           <Typography variant='h5' component='h2'>Spinoffs</Typography>
-          <Typography color='text.secondary'>{props.photos.length}</Typography>
+          <Typography color='text.secondary'>{props.selected.spinoff_count || 0}</Typography>
         </Stack>
       )}
 
       <PhotosContainer
         photos={props.photos}
+        loaded={props.loaded}
+        hasMore={props.hasMore}
+        loadingMore={props.loadingMore}
+        loadError={props.loadError}
+        onLoadMore={props.onLoadMore}
         baseUrl={props.baseUrl}
         hideOriginal={!profileView}
         viewPhoto={props.viewPhoto}
@@ -59,7 +65,6 @@ const PhotoViewer = (props) => {
         showingOrig={props.showingOrig}
         setViewingUser={props.setViewingUser}
         columns={profileView ? 3 : 2}
-        loaded
         emptyTitle={profileView ? 'No photos yet' : 'No spinoffs yet'}
         emptyText={profileView
           ? "When this user posts or gets spun off, it'll show up here."
